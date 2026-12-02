@@ -11,7 +11,7 @@ public sealed class ProductsEndpointTests
     public async Task GetProducts_ReturnsAPagedEnvelope()
     {
         await using var factory = new LedgrApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateAuthenticatedClientAsync();
         await factory.AddProductAsync("SKU-ONE");
         await factory.AddProductAsync("SKU-TWO");
 
@@ -28,7 +28,7 @@ public sealed class ProductsEndpointTests
     public async Task DeactivateProduct_Returns204AndHidesItFromTheCatalogue()
     {
         await using var factory = new LedgrApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateAuthenticatedClientAsync();
         var productId = await factory.AddProductAsync("SKU-GONE");
 
         var delete = await client.DeleteAsync($"/api/products/{productId}");
@@ -42,7 +42,7 @@ public sealed class ProductsEndpointTests
     public async Task GetProduct_WhenMissing_Returns404ProblemDetails()
     {
         await using var factory = new LedgrApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateAuthenticatedClientAsync();
 
         var response = await client.GetAsync("/api/products/4242");
 
@@ -54,7 +54,7 @@ public sealed class ProductsEndpointTests
     public async Task UpdateProduct_ReturnsTheUpdatedProduct()
     {
         await using var factory = new LedgrApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateAuthenticatedClientAsync();
         var productId = await factory.AddProductAsync("SKU-EDIT");
 
         var response = await client.PutAsJsonAsync($"/api/products/{productId}", new
@@ -79,7 +79,7 @@ public sealed class ProductsEndpointTests
     public async Task GetCategories_ReturnsDistinctValuesInOrder()
     {
         await using var factory = new LedgrApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateAuthenticatedClientAsync();
         await factory.AddProductAsync("SKU-C1");
 
         var categories = await client.GetFromJsonAsync<List<string>>("/api/products/categories");

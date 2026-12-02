@@ -11,7 +11,7 @@ public sealed class InventoryEndpointTests
     public async Task AdjustStock_ChangesStockAndAppearsInTheMovementLog()
     {
         await using var factory = new LedgrApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateAuthenticatedClientAsync();
         var productId = await factory.AddProductAsync("SKU-ADJ", stock: 5);
 
         var response = await client.PostAsJsonAsync("/api/inventory/adjust", new

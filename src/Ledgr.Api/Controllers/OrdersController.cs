@@ -1,11 +1,13 @@
 using Ledgr.Api.Contracts;
 using Ledgr.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
 namespace Ledgr.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/orders")]
 public sealed class OrdersController(IOrderService orders) : ControllerBase
 {

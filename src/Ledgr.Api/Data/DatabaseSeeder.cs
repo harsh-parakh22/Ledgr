@@ -1,4 +1,5 @@
 using Ledgr.Api.Domain;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace Ledgr.Api.Data;
@@ -7,6 +8,33 @@ public static class DatabaseSeeder
 {
     public static async Task SeedAsync(ApplicationDbContext database, CancellationToken cancellationToken = default)
     {
+        if (!await database.Users.AnyAsync(cancellationToken))
+        {
+            var hasher = new PasswordHasher<User>();
+            var admin = new User
+            {
+                Email = "admin@ledgr.local",
+                FullName = "Ledgr Admin",
+                Role = UserRole.Admin,
+                IsActive = true,
+                CreatedAtUtc = DateTime.UtcNow
+            };
+            admin.PasswordHash = hasher.HashPassword(admin, "Admin123!");
+
+            var op = new User
+            {
+                Email = "operator@ledgr.local",
+                FullName = "Warehouse Operator",
+                Role = UserRole.Operator,
+                IsActive = true,
+                CreatedAtUtc = DateTime.UtcNow
+            };
+            op.PasswordHash = hasher.HashPassword(op, "Operator123!");
+
+            database.Users.AddRange(admin, op);
+            await database.SaveChangesAsync(cancellationToken);
+        }
+
         if (await database.Products.AnyAsync(cancellationToken))
         {
             return;

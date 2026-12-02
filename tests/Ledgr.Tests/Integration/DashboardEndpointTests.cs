@@ -11,7 +11,7 @@ public sealed class DashboardEndpointTests
     public async Task GetDashboard_ReturnsAggregates()
     {
         await using var factory = new LedgrApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateAuthenticatedClientAsync();
         await factory.AddProductAsync("SKU-KPI", stock: 4, price: 2.50m);
 
         var kpis = await client.GetFromJsonAsync<DashboardKpisDto>("/api/dashboard/kpis");
