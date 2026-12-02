@@ -164,6 +164,6 @@ Detailed architecture specifications and pre-development documents are organized
 ## Author
 
 **Harsh Parakh**  
-- LinkedIn: [linkedin.com/in/harshparakh](https://linkedin.com/in/harshparakh)  
+- LinkedIn: [linkedin.com/in/harsh-parakh22](https://linkedin.com/in/harsh-parakh22)  
 - GitHub: [@harsh-parakh22](https://github.com/harsh-parakh22)  
 - Contact: [harshparakh.work@gmail.com](mailto:harshparakh.work@gmail.com)
