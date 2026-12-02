@@ -13,7 +13,7 @@ public sealed class OrdersEndpointTests
     public async Task PostOrder_Returns201WithLineItemDetails()
     {
         await using var factory = new LedgrApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateAuthenticatedClientAsync();
         var productId = await factory.AddProductAsync("SKU-API", stock: 5, price: 12.50m);
 
         var response = await client.PostAsJsonAsync("/api/orders", new
@@ -37,7 +37,7 @@ public sealed class OrdersEndpointTests
     public async Task PostOrder_WhenStockIsShort_Returns409ProblemDetails()
     {
         await using var factory = new LedgrApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateAuthenticatedClientAsync();
         var productId = await factory.AddProductAsync("SKU-SHORT", stock: 1);
 
         var response = await client.PostAsJsonAsync("/api/orders", new
@@ -58,7 +58,7 @@ public sealed class OrdersEndpointTests
     public async Task PostOrder_WithInvalidBody_Returns400WithFieldErrors()
     {
         await using var factory = new LedgrApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateAuthenticatedClientAsync();
 
         var response = await client.PostAsJsonAsync("/api/orders", new { customerName = "", items = Array.Empty<object>() });
 
@@ -73,7 +73,7 @@ public sealed class OrdersEndpointTests
     public async Task PostOrder_WithIdempotencyKey_ReplaysTheOriginalOrder()
     {
         await using var factory = new LedgrApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateAuthenticatedClientAsync();
         var productId = await factory.AddProductAsync("SKU-IDEM", stock: 4);
 
         var request = new HttpRequestMessage(HttpMethod.Post, "/api/orders")
@@ -105,7 +105,7 @@ public sealed class OrdersEndpointTests
     public async Task CancelOrder_ReturnsUnitsToStock()
     {
         await using var factory = new LedgrApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateAuthenticatedClientAsync();
         var productId = await factory.AddProductAsync("SKU-CANCEL", stock: 6);
 
         var created = await client.PostAsJsonAsync("/api/orders", new
@@ -127,7 +127,7 @@ public sealed class OrdersEndpointTests
     public async Task GetOrderById_ReturnsTheOrderWithItsLines()
     {
         await using var factory = new LedgrApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateAuthenticatedClientAsync();
         var productId = await factory.AddProductAsync("SKU-READ", stock: 3);
 
         var created = await client.PostAsJsonAsync("/api/orders", new
@@ -147,7 +147,7 @@ public sealed class OrdersEndpointTests
     public async Task GetOrders_ReturnsAPagedEnvelope()
     {
         await using var factory = new LedgrApiFactory();
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateAuthenticatedClientAsync();
         var productId = await factory.AddProductAsync("SKU-LIST", stock: 5);
 
         await client.PostAsJsonAsync("/api/orders", new

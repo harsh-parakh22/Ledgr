@@ -1,10 +1,12 @@
 using Ledgr.Api.Contracts;
 using Ledgr.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Ledgr.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/dashboard")]
 public sealed class DashboardController(IDashboardService dashboard) : ControllerBase
 {

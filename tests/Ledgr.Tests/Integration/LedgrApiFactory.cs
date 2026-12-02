@@ -1,3 +1,6 @@
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using Ledgr.Api.Contracts;
 using Ledgr.Api.Data;
 using Ledgr.Api.Domain;
 using Microsoft.AspNetCore.Hosting;
@@ -54,6 +57,22 @@ internal sealed class LedgrApiFactory : WebApplicationFactory<Program>
         await context.SaveChangesAsync();
 
         return product.Id;
+    }
+
+    public async Task<HttpClient> CreateAuthenticatedClientAsync()
+    {
+        var client = CreateClient();
+        var response = await client.PostAsJsonAsync("/api/auth/register", new
+        {
+            email = $"test-{Guid.NewGuid():N}@ledgr.local",
+            fullName = "Test Operator",
+            password = "Password123!"
+        });
+        response.EnsureSuccessStatusCode();
+
+        var auth = await response.Content.ReadFromJsonAsync<AuthResponseDto>();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth!.Token);
+        return client;
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)

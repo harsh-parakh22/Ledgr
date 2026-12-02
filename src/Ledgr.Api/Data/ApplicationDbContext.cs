@@ -27,6 +27,8 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
 
+    public DbSet<User> Users => Set<User>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Product>(product =>
@@ -43,6 +45,17 @@ public class ApplicationDbContext : DbContext
             product.HasIndex(p => p.Sku).IsUnique();
             product.HasIndex(p => new { p.Category, p.IsActive });
             product.ToTable(t => t.HasCheckConstraint("CK_Products_QuantityOnHand", "QuantityOnHand >= 0"));
+        });
+
+        modelBuilder.Entity<User>(user =>
+        {
+            user.Property(u => u.Email).HasMaxLength(150).IsRequired();
+            user.Property(u => u.FullName).HasMaxLength(120).IsRequired();
+            user.Property(u => u.PasswordHash).HasMaxLength(500).IsRequired();
+            user.Property(u => u.Role).HasConversion<string>().HasMaxLength(32);
+            user.Property(u => u.CreatedAtUtc).HasConversion(UtcConverter);
+
+            user.HasIndex(u => u.Email).IsUnique();
         });
 
         modelBuilder.Entity<InventoryMovement>(movement =>
